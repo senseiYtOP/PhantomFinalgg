@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Drashboard | Discord Control Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #090a10; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1c1f2e; border-radius: 10px; }
+        .category-item { 
+            @apply p-4 hover:bg-[#1c1f2e] cursor-pointer border-b border-gray-800/50 transition-all duration-200 text-gray-400 flex items-center gap-3; 
+        }
+        .active-tab { 
+            @apply bg-[#161925] text-blue-400 border-l-4 border-l-blue-500 shadow-inner text-white; 
+        }
+    </style>
+</head>
+<body class="bg-[#090a10] text-gray-200 flex h-screen overflow-hidden">
+
+    <aside class="w-72 md:w-80 bg-[#0f111a] flex flex-col border-r border-gray-800 shadow-2xl">
+        <div class="p-6 bg-[#090a10] border-b border-gray-800 flex items-center justify-center gap-2">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg shadow-lg shadow-blue-600/20"></div>
+            <h1 class="text-lg font-black uppercase tracking-tighter text-white">Main Categories</h1>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto custom-scrollbar" id="sidebar-nav">
+            <div onclick="renderPage('home')" class="category-item active-tab" id="btn-home">🏠 Home</div>
+            <div onclick="renderPage('welcomer')" class="category-item" id="btn-welcomer">👋 Welcomer</div>
+            <div onclick="renderPage('security')" class="category-item" id="btn-security">🛡️ Security</div>
+            <div onclick="renderPage('ai')" class="category-item" id="btn-ai">🤖 AI</div>
+            <div onclick="renderPage('automod')" class="category-item" id="btn-automod">🚫 Automod</div>
+            <div onclick="renderPage('backup')" class="category-item" id="btn-backup">💾 Backup</div>
+            <div onclick="renderPage('counting')" class="category-item" id="btn-counting">🔢 Counting</div>
+            <div onclick="renderPage('utility')" class="category-item" id="btn-utility">⚙️ Utility</div>
+            <div onclick="renderPage('fun')" class="category-item" id="btn-fun">🎮 Fun</div>
+            <div onclick="renderPage('giveaway')" class="category-item" id="btn-giveaway">🎉 Giveaway</div>
+            <div onclick="renderPage('tickets')" class="category-item" id="btn-tickets">🎫 Tickets</div>
+            <div onclick="renderPage('leveling')" class="category-item" id="btn-leveling">🆙 Leveling</div>
+            <div onclick="renderPage('profile')" class="category-item" id="btn-profile">👤 Bot GuildProfile</div>
+        </nav>
+
+        <div class="p-4 bg-[#090a10] border-t border-gray-800">
+            <button onclick="saveAll()" id="save-btn" class="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-600/10 active:scale-95">
+                Save Changes
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-6 md:p-12 bg-gradient-to-br from-[#090a10] to-[#0f111a]">
+        <div class="max-w-4xl mx-auto">
+            <header class="mb-10">
+                <div id="page-title" class="text-4xl font-black text-white mb-2">Home</div>
+                <p id="page-desc" class="text-gray-500">Configure your basic bot identity and command settings.</p>
+            </header>
+
+            <div id="settings-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                </div>
+        </div>
+    </main>
+
+    <script>
+        const config = {
+            home: {
+                title: "Home",
+                desc: "General bot status and basic configuration.",
+                items: [
+                    { label: "Bot Prefix", type: "text", value: "!", placeholder: "e.g. !" },
+                    { label: "Embed Color", type: "text", value: "#5865F2", placeholder: "Hex Code" },
+                    { label: "Maintenance Mode", type: "toggle", enabled: false }
+                ]
+            },
+            welcomer: {
+                title: "Welcomer",
+                desc: "Set up how the bot greets new members.",
+                items: [
+                    { label: "Welcome Channel ID", type: "text", value: "", placeholder: "Channel ID" },
+                    { label: "Join Message", type: "text", value: "Welcome to the server!", placeholder: "Message..." },
+                    { label: "Auto-Role on Join", type: "toggle", enabled: true }
+                ]
+            },
+            profile: {
+                title: "Bot GuildProfile",
+                desc: "Custom identity settings for this specific server.",
+                items: [
+                    { label: "Server Nickname", type: "text", value: "Drash Bot", placeholder: "Custom name..." },
+                    { label: "Admin Role ID", type: "text", value: "", placeholder: "Role ID for Dash Access" },
+                    { label: "Command Logging Channel", type: "text", value: "", placeholder: "Channel ID" },
+                    { label: "Custom Status", type: "text", value: "Watching this server", placeholder: "Playing/Watching..." }
+                ]
+            },
+            security: {
+                title: "Security",
+                desc: "Server protection and anti-raid systems.",
+                items: [
+                    { label: "Anti-Nuke", type: "toggle", enabled: false },
+                    { label: "Anti-Link", type: "toggle", enabled: true },
+                    { label: "Verification Required", type: "toggle", enabled: false }
+                ]
+            }
+            // Add other categories as needed following the same pattern
+        };
+
+        function renderPage(key) {
+            const data = config[key] || { 
+                title: key.charAt(0).toUpperCase() + key.slice(1), 
+                desc: "Configuration for " + key, 
+                items: [{label: "Module Enabled", type: "toggle", enabled: true}] 
+            };
+            
+            document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active-tab'));
+            const activeBtn = document.getElementById('btn-' + key);
+            if (activeBtn) activeBtn.classList.add('active-tab');
+
+            document.getElementById('page-title').innerText = data.title;
+            document.getElementById('page-desc').innerText = data.desc;
+
+            const container = document.getElementById('settings-container');
+            container.innerHTML = data.items.map(item => `
+                <div class="bg-[#161925] p-6 rounded-2xl border border-gray-800 hover:border-blue-500/30 transition shadow-xl">
+                    <label class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4 block">${item.label}</label>
+                    ${item.type === 'text' ? `
+                        <input type="text" value="${item.value}" placeholder="${item.placeholder}" 
+                        class="w-full bg-[#090a10] border border-gray-800 rounded-xl p-3 outline-none focus:border-blue-500 text-white transition">
+                    ` : `
+                        <div class="flex items-center justify-between bg-[#090a10] p-3 rounded-xl border border-gray-800">
+                            <span class="text-sm text-gray-400">${item.enabled ? 'On' : 'Off'}</span>
+                            <div class="w-12 h-6 ${item.enabled ? 'bg-blue-600' : 'bg-gray-700'} rounded-full relative cursor-pointer">
+                                <div class="absolute ${item.enabled ? 'right-1' : 'left-1'} top-1 w-4 h-4 bg-white rounded-full transition-all"></div>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `).join('');
+        }
+
+        async function saveAll() {
+            const btn = document.getElementById('save-btn');
+            btn.innerText = "Syncing...";
+            btn.disabled = true;
+            try {
+                await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ update: true })
+                });
+                alert("Success: Bot profile updated!");
+            } catch (e) {
+                alert("Error: Link failed.");
+            } finally {
+                btn.innerText = "Save Changes";
+                btn.disabled = false;
+            }
+        }
+
+        renderPage('home');
+    </script>
+</body>
+</html>
